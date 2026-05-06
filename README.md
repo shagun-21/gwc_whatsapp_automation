@@ -180,8 +180,3 @@ Future:
 * Agent handoff
 * Template handling
 
-## In Progress
-
-* AI free-text support
-* RAG integration
-* Workflow cleanup

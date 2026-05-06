@@ -1,0 +1,614 @@
+{
+  "name": "inbound",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ca079d43-3cf5-4ced-aeb7-1c8ab40c11e3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1cd0b90b-c43b-45bd-8435-069b7e41c474",
+      "name": "Webhook",
+      "webhookId": "ca079d43-3cf5-4ced-aeb7-1c8ab40c11e3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1bd43b73-97d5-4b5f-a45c-8c260959c836",
+              "name": "phone",
+              "value": "={{ $json.body.contacts[0].profile.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "ac6ccd9a-d65a-48ac-b6ed-d3976012207a",
+              "name": "timestamp",
+              "value": "={{ $json.body.messages[0].timestamp }}",
+              "type": "number"
+            },
+            {
+              "id": "07c10127-2229-4dd4-b207-e1cf446f9122",
+              "name": "name",
+              "value": "={{$json.body.contacts[0].profile.name || \"User\"}}",
+              "type": "string"
+            },
+            {
+              "id": "2674c985-f08e-4065-80b2-64a96c6b767e",
+              "name": "message",
+              "value": "={{$json.body.messages[0].text.body || $json.body.messages[0].button.text}}",
+              "type": "string"
+            },
+            {
+              "id": "140865b6-4bd0-4e84-a600-8e24f01e2e2a",
+              "name": "messageType",
+              "value": "={{$json.body.messages[0].type}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3ca91008-cff8-4b4d-aa64-4dc869f7e967",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_message_log",
+          "mode": "list",
+          "cachedResultName": "whatsapp_message_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $json.phone }}",
+            "direction": "inbound",
+            "message": "={{ $json.message }}",
+            "message_type": "={{ $json.messageType }}",
+            "metadata": "={{ $json }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direction",
+              "displayName": "direction",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "template_code",
+              "displayName": "template_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "metadata",
+              "displayName": "metadata",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        624,
+        0
+      ],
+      "id": "6186284c-cb01-40c4-a170-c26f4eaad51d",
+      "name": "insert in message log",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO conversation_state (\n    phone,\n    active_flow,\n    current_state,\n    previous_state,\n    last_intent,\n    last_message_at,\n    created_at,\n    updated_at\n)\nVALUES (\n    '{{$json.phone}}',\n    'ACTIVATION',\n    'start',\n    NULL,                  -- no previous state for new user\n    NULL,\n    NOW(),\n    NOW(),\n    NOW()\n)\nON CONFLICT (phone)\nDO UPDATE SET\n    last_message_at = NOW(),\n    updated_at = NOW();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        832,
+        0
+      ],
+      "id": "9de6189a-9a92-42b7-9850-4122b52e1117",
+      "name": "insert conversation state",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a71f3254-5b1f-4964-b4f3-07b8c7b4e010",
+              "name": "trigger_source",
+              "value": "USER",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "18d2dc69-fa7f-45b3-b03e-e1ad63fc526c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "content": "DB table creation",
+        "height": 256,
+        "width": 1152
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "6ef79d1f-eb0b-4b2c-b555-7ed3e457aa65",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ZDhiqfNtB1Bvzfzp",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ZDhiqfNtB1Bvzfzp",
+          "cachedResultName": "router"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $('Edit Fields').item.json.phone }}",
+            "message_text": "={{ $('Edit Fields').item.json.message }}",
+            "trigger_source": "={{ $json.trigger_source }}",
+            "active_flow": "={{ $('get conversation state').item.json.active_flow }}",
+            "current_state": "={{ $('get conversation state').item.json.current_state }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "message_text",
+              "displayName": "message_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "trigger_source",
+              "displayName": "trigger_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "active_flow",
+              "displayName": "active_flow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "current_state",
+              "displayName": "current_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "95d5f1a5-6e15-4853-89e4-73f9524d22c0",
+      "name": "Call 'router'"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT active_flow, current_state\nFROM conversation_state\nWHERE phone = '{{ $('Edit Fields').item.json.phone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "cc9ea67a-4d0f-400f-9f83-813ffa73642f",
+      "name": "get conversation state",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "90034bc6-63b1-45c5-aed1-d755ea749cc7",
+              "leftValue": "={{$json.body.type}}",
+              "rightValue": "messages",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "48e6cea2-e3a6-472f-9353-a9d3f5bad9e4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE conversation_state (\n    phone VARCHAR(20) PRIMARY KEY,\n\n    active_flow VARCHAR(50) NOT NULL,\n    current_state VARCHAR(50) NOT NULL,\n\n    last_intent VARCHAR(50),\n\n    flow_data JSONB DEFAULT '{}'::jsonb,\n\n    last_message_at TIMESTAMP,\n    created_at TIMESTAMP DEFAULT NOW(),\n    updated_at TIMESTAMP DEFAULT NOW()\n);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        368
+      ],
+      "id": "5faef898-2814-4f27-9f9b-179c1216d6b2",
+      "name": "Create Conversation State",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM conversation_state;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        416,
+        368
+      ],
+      "id": "ef6c77bd-f210-4662-b779-9feaca10d5cc",
+      "name": "View Conversation State",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE whatsapp_message_log (\n    id SERIAL PRIMARY KEY,\n\n    phone VARCHAR(20) NOT NULL,\n\n    direction VARCHAR(10) NOT NULL,  -- 'inbound' or 'outbound'\n\n    message TEXT,\n    message_type VARCHAR(20),        -- 'text', 'template', 'button'\n\n    template_code VARCHAR(100),\n\n    metadata JSONB,\n\n    received_at TIMESTAMP DEFAULT NOW()\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        624,
+        368
+      ],
+      "id": "7933f3dc-2a50-4f52-995b-e04c8e3bbaf1",
+      "name": "create message log",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE INDEX idx_message_log_phone ON whatsapp_message_log(phone);\nCREATE INDEX idx_message_log_time ON whatsapp_message_log(received_at);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        832,
+        368
+      ],
+      "id": "bb32dad1-b8eb-45d7-87e4-721ce4629cc0",
+      "name": "create indexes",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "ALTER TABLE conversation_state \nALTER COLUMN previous_state DROP NOT NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1056,
+        352
+      ],
+      "id": "a6a95a22-4b7d-44c8-af9a-06580e482e06",
+      "name": "Create Conversation State1",
+      "credentials": {
+        "postgres": {
+          "id": "n7qEdoxUrx3spI7k",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "insert in message log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "insert in message log": {
+      "main": [
+        [
+          {
+            "node": "insert conversation state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "insert conversation state": {
+      "main": [
+        [
+          {
+            "node": "get conversation state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Call 'router'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get conversation state": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Conversation State": {
+      "main": [
+        [
+          {
+            "node": "View Conversation State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "View Conversation State": {
+      "main": [
+        []
+      ]
+    },
+    "create message log": {
+      "main": [
+        []
+      ]
+    },
+    "create indexes": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0a5e6e11-f14d-4836-ae4c-a0b881ddf0f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d397ad089e7a27e8213aa6c3f6e34831cdfa15e3d63da0c77c27b04573ec11a"
+  },
+  "id": "7KlAarjI54pEN9dz",
+  "tags": []
+}

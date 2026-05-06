@@ -1,0 +1,219 @@
+{
+  "name": "outbound",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "phone"
+            },
+            {
+              "name": "message_text"
+            },
+            {
+              "name": "template_code"
+            },
+            {
+              "name": "template_params",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        144
+      ],
+      "id": "45d860fb-8f4b-41c5-a3d9-9cdb8553d47d",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d80e9a05-47dd-4220-8797-aa711e5dca21",
+              "leftValue": "={{ $json.template_code }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        144
+      ],
+      "id": "5adb7d93-2b75-4da1-b44a-ba0995bb419c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://goodwillwealth.mehery.com/xms/api/v1/message/send",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "x-api-key",
+              "value": "1kdy9g1dvaajwMGR62RLTLR"
+            },
+            {
+              "name": "x-api-id",
+              "value": "69787151142e53159d941a1e"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"whatsapp\",\n  \"channelId\": \"wacfb:917825869113\",\n  \"to\": { \"phone\": \"{{ $json.phone }}\" },\n  \"type\": \"template\",\n  \"template\": {\n    \"code\": \"{{ $json.template_code }}\",\n    \"language\": { \"code\": \"en_US\" },\n    \"data\": {{ JSON.stringify($json.template_params) }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d0b7b79-aa90-4c35-8ff0-c6dd163ed813",
+      "name": "HTTP request after true"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://goodwillwealth.mehery.com/xms/api/v1/message/send",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "x-api-key",
+              "value": "1kdy9g1dvaajwMGR62RLTLR"
+            },
+            {
+              "name": "x-api-id",
+              "value": "69787151142e53159d941a1e"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"whatsapp\",\n  \"channelId\": \"wacfb:917825869113\",\n  \"to\": {\n    \"phone\": \"{{ $json.phone }}\"\n  },\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.message_text }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        176
+      ],
+      "id": "71c1bf10-42ab-4a6b-8701-ce8290c2cd31",
+      "name": "HTTP request after false"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "phone": "917909782144",
+          "message_text": "test",
+          "template_code": "gwc_main_menu_f6",
+          "template_params": {
+            "type": "text",
+            "text": "Shagun"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP request after true",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP request after false",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b3b25963-5b07-4b92-95e0-a018a597b894",
+  "meta": {
+    "instanceId": "0d397ad089e7a27e8213aa6c3f6e34831cdfa15e3d63da0c77c27b04573ec11a"
+  },
+  "id": "gx2agI8PEUuCMAbN",
+  "tags": []
+}

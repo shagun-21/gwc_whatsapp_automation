@@ -1,0 +1,202 @@
+{
+  "name": "router",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "phone"
+            },
+            {
+              "name": "message_text"
+            },
+            {
+              "name": "trigger_source"
+            },
+            {
+              "name": "active_flow"
+            },
+            {
+              "name": "current_state"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -6288,
+        304
+      ],
+      "id": "26029a58-8d7c-41b1-b1c9-460a3fa84a24",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.active_flow }}",
+                    "rightValue": "ACTIVATION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "794c2294-7962-4336-9b57-3b275bc825ef"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -6080,
+        304
+      ],
+      "id": "2a0aa1c2-ff4c-4d61-97a1-43ae2cb42ec8",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "b8hAJuKjP4wYNm9b",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/b8hAJuKjP4wYNm9b",
+          "cachedResultName": "activation_workflow_testing_1"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $json.phone }}",
+            "message_text": "={{ $json.message_text }}",
+            "trigger_source": "={{ $json.trigger_source }}",
+            "current_state": "={{ $json.current_state }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "message_text",
+              "displayName": "message_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "trigger_source",
+              "displayName": "trigger_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "current_state",
+              "displayName": "current_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -5872,
+        304
+      ],
+      "id": "30387dac-6cfa-4878-a35c-72d45b9fe042",
+      "name": "Call 'activation_workflow_testing_1'"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "phone": "917909782144",
+          "message_text": "GIGA Tutorials",
+          "trigger_source": "USER",
+          "active_flow": "ACTIVATION",
+          "current_state": "PRODUCTS_MENU"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Call 'activation_workflow_testing_1'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f8cca508-412b-4b32-ab95-2637d24b21b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d397ad089e7a27e8213aa6c3f6e34831cdfa15e3d63da0c77c27b04573ec11a"
+  },
+  "id": "ZDhiqfNtB1Bvzfzp",
+  "tags": []
+}
